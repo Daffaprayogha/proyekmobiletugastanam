@@ -268,6 +268,17 @@ class SettingsScreen extends StatelessWidget {
               settings.copyWith(use24HourFormat: v),
             ),
           ),
+          SwitchListTile(
+            secondary: const Icon(LucideIcons.volume2),
+            title: const Text('Efek Suara Kebun'),
+            subtitle: const Text(
+              'Putar suara saat menanam, menyiram, memupuk, tumbuh, dan panen',
+            ),
+            value: settings.gardenSoundEnabled,
+            onChanged: (v) => profileVm.updateSettings(
+              settings.copyWith(gardenSoundEnabled: v),
+            ),
+          ),
           const Divider(),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

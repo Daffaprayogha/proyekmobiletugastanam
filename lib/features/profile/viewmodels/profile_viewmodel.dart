@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/constants/achievement_catalog.dart';
 import '../../../core/services/backup_service.dart';
+import '../../../core/services/garden_sound_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../data/models/achievement_item.dart';
@@ -38,6 +39,7 @@ class ProfileViewModel extends ChangeNotifier {
 
   ThemeMode get themeMode => _settings?.themeMode ?? ThemeMode.light;
   bool get use24HourFormat => _settings?.use24HourFormat ?? true;
+  bool get gardenSoundEnabled => _settings?.gardenSoundEnabled ?? true;
 
   Future<void> loadForUser(String uid) async {
     _isLoading = true;
@@ -48,6 +50,7 @@ class ProfileViewModel extends ChangeNotifier {
     _achievements = await _dataRepo.getAchievements(uid);
 
     if (_settings != null) {
+      GardenSoundService.instance.setEnabled(_settings!.gardenSoundEnabled);
       await NotificationService.instance.scheduleDailyStudyReminder(_settings!);
     }
 
@@ -60,6 +63,7 @@ class ProfileViewModel extends ChangeNotifier {
     _settings = null;
     _achievements = [];
     _pendingLevelUp = null;
+    GardenSoundService.instance.setEnabled(true);
     notifyListeners();
   }
 
@@ -196,8 +200,18 @@ class ProfileViewModel extends ChangeNotifier {
     final stamped = next.copyWith(updatedAt: DateTime.now());
     await _dataRepo.saveSettings(stamped);
     _settings = stamped;
+    GardenSoundService.instance.setEnabled(stamped.gardenSoundEnabled);
     await NotificationService.instance.scheduleDailyStudyReminder(stamped);
     notifyListeners();
+  }
+
+  Future<void> setGardenSoundEnabled(bool enabled) async {
+    final current = _settings;
+    if (current == null) {
+      GardenSoundService.instance.setEnabled(enabled);
+      return;
+    }
+    await updateSettings(current.copyWith(gardenSoundEnabled: enabled));
   }
 
   Future<String> exportBackupJson() async {

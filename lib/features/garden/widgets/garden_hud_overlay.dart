@@ -9,6 +9,8 @@ class GardenHudOverlay extends StatelessWidget {
     required this.level,
     required this.activeCount,
     required this.thirstyCount,
+    required this.soundEnabled,
+    required this.onToggleSound,
     required this.onOpenInventory,
     required this.onOpenCollection,
     required this.onRefreshSimulation,
@@ -17,6 +19,8 @@ class GardenHudOverlay extends StatelessWidget {
   final int level;
   final int activeCount;
   final int thirstyCount;
+  final bool soundEnabled;
+  final VoidCallback onToggleSound;
   final VoidCallback onOpenInventory;
   final VoidCallback onOpenCollection;
   final VoidCallback onRefreshSimulation;
@@ -69,10 +73,31 @@ class GardenHudOverlay extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              _HudCircleButton(
-                icon: LucideIcons.backpack,
-                tooltip: 'Inventory',
-                onTap: onOpenInventory,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HudCircleButton(
+                    icon: LucideIcons.backpack,
+                    tooltip: 'Inventory',
+                    onTap: onOpenInventory,
+                  ),
+                  const SizedBox(width: 8),
+                  _HudCircleButton(
+                    icon: soundEnabled
+                        ? LucideIcons.volume2
+                        : LucideIcons.volumeX,
+                    tooltip: soundEnabled
+                        ? 'Matikan Suara Kebun'
+                        : 'Aktifkan Suara Kebun',
+                    bgColor: soundEnabled
+                        ? null
+                        : Colors.white.withValues(alpha: 0.78),
+                    iconColor: soundEnabled
+                        ? AppColors.primaryGreen
+                        : AppColors.textSecondary,
+                    onTap: onToggleSound,
+                  ),
+                ],
               ),
             ],
           ),

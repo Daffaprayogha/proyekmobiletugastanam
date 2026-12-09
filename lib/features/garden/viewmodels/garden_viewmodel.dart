@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/constants/plant_catalog.dart';
+import '../../../core/services/garden_sound_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/plant_simulation_engine.dart';
 import '../../../data/models/garden_decor.dart';
@@ -15,13 +16,16 @@ class GardenViewModel extends ChangeNotifier {
     required UserDataRepository dataRepo,
     required InventoryViewModel inventoryVm,
     required ProfileViewModel profileVm,
+    GardenSoundService? soundService,
   })  : _dataRepo = dataRepo,
         _inventoryVm = inventoryVm,
-        _profileVm = profileVm;
+        _profileVm = profileVm,
+        _soundService = soundService ?? GardenSoundService.instance;
 
   final UserDataRepository _dataRepo;
   final InventoryViewModel _inventoryVm;
   final ProfileViewModel _profileVm;
+  final GardenSoundService _soundService;
   final _uuid = const Uuid();
 
   String? _uid;
@@ -73,6 +77,8 @@ class GardenViewModel extends ChangeNotifier {
     if (_uid == null || _plants.isEmpty) return;
     final now = DateTime.now();
     bool changed = false;
+    bool anyGrew = false;
+    bool anyBloomed = false;
     final updated = <GardenPlant>[];
     for (final plant in _plants) {
       if (plant.isHarvested) {
@@ -80,7 +86,14 @@ class GardenViewModel extends ChangeNotifier {
       } else {
         final sim = PlantSimulationEngine.simulateAt(plant, now);
         updated.add(sim);
+        if (sim.growthStage.index > plant.growthStage.index) {
+          anyGrew = true;
+          if (sim.growthStage == PlantGrowthStage.bloom && !sim.isWilted) {
+            anyBloomed = true;
+          }
+        }
         if (sim.growthProgress != plant.growthProgress ||
+            sim.growthStage != plant.growthStage ||
             sim.waterLevel != plant.waterLevel ||
             sim.isWilted != plant.isWilted) {
           changed = true;
@@ -91,6 +104,11 @@ class GardenViewModel extends ChangeNotifier {
     if (changed) {
       _plants = updated;
       notifyListeners();
+      if (anyBloomed) {
+        await _soundService.play(GardenSoundEffect.plantBloom);
+      } else if (anyGrew) {
+        await _soundService.play(GardenSoundEffect.plantGrow);
+      }
     }
   }
 
@@ -172,6 +190,7 @@ class GardenViewModel extends ChangeNotifier {
     await _profileVm.recordProductiveActivity(xpDelta: 15, countsForStreak: false);
 
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.plantSeed);
     return null;
   }
 
@@ -190,6 +209,7 @@ class GardenViewModel extends ChangeNotifier {
       waterAmount = item?.effectValue ?? 60.0;
     }
 
+    final previousStage = _plants[idx].growthStage;
     final now = DateTime.now();
     final updated = PlantSimulationEngine.applyWater(
       _plants[idx],
@@ -209,6 +229,14 @@ class GardenViewModel extends ChangeNotifier {
 
     await _profileVm.recordProductiveActivity(xpDelta: 10, countsForStreak: true);
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.waterPlant);
+    if (updated.growthStage.index > previousStage.index) {
+      await _soundService.play(
+        updated.growthStage == PlantGrowthStage.bloom && !updated.isWilted
+            ? GardenSoundEffect.plantBloom
+            : GardenSoundEffect.plantGrow,
+      );
+    }
     return null;
   }
 
@@ -227,6 +255,7 @@ class GardenViewModel extends ChangeNotifier {
     final ok = await _inventoryVm.consumeItem(fertilizerItemId);
     if (!ok) return 'Stok pupuk habis!';
 
+    final previousStage = _plants[idx].growthStage;
     final now = DateTime.now();
     final updated = PlantSimulationEngine.applyFertilizer(
       _plants[idx],
@@ -238,6 +267,14 @@ class GardenViewModel extends ChangeNotifier {
     _plants[idx] = updated;
     await _profileVm.recordProductiveActivity(xpDelta: 15, countsForStreak: true);
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.fertilizePlant);
+    if (updated.growthStage.index > previousStage.index) {
+      await _soundService.play(
+        updated.growthStage == PlantGrowthStage.bloom && !updated.isWilted
+            ? GardenSoundEffect.plantBloom
+            : GardenSoundEffect.plantGrow,
+      );
+    }
     return null;
   }
 
@@ -253,6 +290,7 @@ class GardenViewModel extends ChangeNotifier {
     await _dataRepo.savePlant(updated);
     _plants[idx] = updated;
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.changePot);
     return null;
   }
 
@@ -280,6 +318,7 @@ class GardenViewModel extends ChangeNotifier {
     }
 
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.harvestPlant);
     return xp;
   }
 
@@ -308,6 +347,7 @@ class GardenViewModel extends ChangeNotifier {
     await _dataRepo.saveGardenDecor(placed);
     _decor = [..._decor, placed];
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.placeDecor);
     return null;
   }
 
@@ -321,5 +361,6 @@ class GardenViewModel extends ChangeNotifier {
     _decor.removeAt(idx);
     await _inventoryVm.addItem(item.decorItemId, amount: 1);
     notifyListeners();
+    await _soundService.play(GardenSoundEffect.placeDecor);
   }
 }

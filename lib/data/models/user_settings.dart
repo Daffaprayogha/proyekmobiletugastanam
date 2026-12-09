@@ -11,6 +11,7 @@ class UserSettings {
     this.notifyPlantWater = true,
     this.notifyPlantWilt = true,
     this.notifyStreakReward = true,
+    this.gardenSoundEnabled = true,
     this.statusLabel = 'focus',
     required this.updatedAt,
   });
@@ -24,6 +25,7 @@ class UserSettings {
   final bool notifyPlantWater;
   final bool notifyPlantWilt;
   final bool notifyStreakReward;
+  final bool gardenSoundEnabled;
   final String statusLabel;
   final DateTime updatedAt;
 
@@ -36,6 +38,7 @@ class UserSettings {
     bool? notifyPlantWater,
     bool? notifyPlantWilt,
     bool? notifyStreakReward,
+    bool? gardenSoundEnabled,
     String? statusLabel,
     DateTime? updatedAt,
   }) {
@@ -49,6 +52,7 @@ class UserSettings {
       notifyPlantWater: notifyPlantWater ?? this.notifyPlantWater,
       notifyPlantWilt: notifyPlantWilt ?? this.notifyPlantWilt,
       notifyStreakReward: notifyStreakReward ?? this.notifyStreakReward,
+      gardenSoundEnabled: gardenSoundEnabled ?? this.gardenSoundEnabled,
       statusLabel: statusLabel ?? this.statusLabel,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -64,6 +68,7 @@ class UserSettings {
         'notifyPlantWater': notifyPlantWater ? 1 : 0,
         'notifyPlantWilt': notifyPlantWilt ? 1 : 0,
         'notifyStreakReward': notifyStreakReward ? 1 : 0,
+        'gardenSoundEnabled': gardenSoundEnabled ? 1 : 0,
         'statusLabel': statusLabel,
         'updatedAt': updatedAt.toIso8601String(),
       };
@@ -87,6 +92,7 @@ class UserSettings {
       notifyPlantWater: b(map['notifyPlantWater'], true),
       notifyPlantWilt: b(map['notifyPlantWilt'], true),
       notifyStreakReward: b(map['notifyStreakReward'], true),
+      gardenSoundEnabled: b(map['gardenSoundEnabled'], true),
       statusLabel: (map['statusLabel'] as String?) ?? 'focus',
       updatedAt: DateTime.tryParse((map['updatedAt'] as String?) ?? '') ??
           DateTime.now(),

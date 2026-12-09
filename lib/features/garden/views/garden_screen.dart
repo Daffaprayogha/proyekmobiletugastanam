@@ -227,6 +227,23 @@ class _GardenScreenState extends State<GardenScreen> {
             level: profileVm.profile?.level ?? 1,
             activeCount: activePlants.length,
             thirstyCount: thirstyCount,
+            soundEnabled: profileVm.gardenSoundEnabled,
+            onToggleSound: () async {
+              final next = !profileVm.gardenSoundEnabled;
+              await profileVm.setGardenSoundEnabled(next);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      next
+                          ? 'Efek suara kebun diaktifkan.'
+                          : 'Efek suara kebun dimatikan.',
+                    ),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              }
+            },
             onOpenInventory: _openInventory,
             onOpenCollection: _openCollection,
             onRefreshSimulation: () async {

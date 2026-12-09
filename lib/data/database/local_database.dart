@@ -12,10 +12,19 @@ class LocalDatabase {
     final dbPath = _customPath ?? p.join(await getDatabasesPath(), 'studyplan_v1.db');
     _db = await openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
     return _db!;
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE user_settings ADD COLUMN gardenSoundEnabled INTEGER NOT NULL DEFAULT 1',
+      );
+    }
   }
 
   Future<void> close() async {
@@ -230,6 +239,7 @@ class LocalDatabase {
         notifyPlantWater INTEGER NOT NULL DEFAULT 1,
         notifyPlantWilt INTEGER NOT NULL DEFAULT 1,
         notifyStreakReward INTEGER NOT NULL DEFAULT 1,
+        gardenSoundEnabled INTEGER NOT NULL DEFAULT 1,
         statusLabel TEXT NOT NULL DEFAULT 'focus',
         updatedAt TEXT NOT NULL
       )
