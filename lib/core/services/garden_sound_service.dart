@@ -1,6 +1,8 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+import 'garden_music_service.dart';
+
 enum GardenSoundEffect {
   plantSeed('sounds/plant_seed.wav'),
   waterPlant('sounds/water_plant.wav'),
@@ -17,14 +19,13 @@ enum GardenSoundEffect {
   final String assetPath;
 }
 
-typedef GardenSoundPlayerCallback = Future<void> Function(
-  GardenSoundEffect effect,
-);
+typedef GardenSoundPlayerCallback =
+    Future<void> Function(GardenSoundEffect effect);
 
 /// Plays short, cozy sound effects for virtual garden interactions.
 class GardenSoundService {
   GardenSoundService({GardenSoundPlayerCallback? customPlayer})
-      : _customPlayer = customPlayer;
+    : _customPlayer = customPlayer;
 
   static final GardenSoundService instance = GardenSoundService();
 
@@ -36,6 +37,8 @@ class GardenSoundService {
 
   void setEnabled(bool value) {
     _enabled = value;
+    // Musik latar kebun ikut hidup/mati bersama efek suara.
+    GardenMusicService.instance.setEnabled(value);
   }
 
   Future<void> play(GardenSoundEffect effect) async {

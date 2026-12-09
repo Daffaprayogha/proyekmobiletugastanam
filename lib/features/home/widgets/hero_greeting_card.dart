@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../data/models/user_profile.dart';
 import '../viewmodels/home_viewmodel.dart';
@@ -131,7 +131,7 @@ class HeroGreetingCard extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Level ${profile.level} • ${profile.category}',
+                      'Level ${profile.level} â€¢ ${profile.category}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w600,

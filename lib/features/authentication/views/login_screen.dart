@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/validators.dart';
@@ -247,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               onPressed:
                                   authVm.isLoading ? null : _submitGoogleLogin,
-                              icon: const Icon(LucideIcons.chrome, size: 18),
+                              icon: const Icon(LucideIcons.globe, size: 18),
                               label: const Text('Masuk dengan Google'),
                             ),
                           ],

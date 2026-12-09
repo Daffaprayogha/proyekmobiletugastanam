@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_strings.dart';
@@ -397,7 +397,7 @@ class HomeScreen extends StatelessWidget {
                                   Text(
                                     '${DateTimeUtils.formatTime(item.startMinutes, use24Hour: use24h)} - '
                                     '${DateTimeUtils.formatTime(item.endMinutes, use24Hour: use24h)}'
-                                    '${item.room.isNotEmpty ? ' • ${item.room}' : ''}',
+                                    '${item.room.isNotEmpty ? ' â€¢ ${item.room}' : ''}',
                                     style: TextStyle(
                                       color: Colors.white.withValues(alpha: 0.9),
                                       fontSize: 12.5,

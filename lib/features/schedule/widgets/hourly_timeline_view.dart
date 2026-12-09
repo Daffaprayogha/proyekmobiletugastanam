@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../data/models/schedule_item.dart';
@@ -141,7 +141,7 @@ class HourlyTimelineView extends StatelessWidget {
                                     if (item.room.isNotEmpty) item.room,
                                     if (item.instructorName.isNotEmpty)
                                       item.instructorName,
-                                  ].join(' • '),
+                                  ].join(' â€¢ '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(

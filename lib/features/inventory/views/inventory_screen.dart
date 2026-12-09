@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/plant_catalog.dart';
@@ -41,7 +41,7 @@ class InventoryScreen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${item.rarity.name.toUpperCase()} • Stok: $qty',
+                '${item.rarity.name.toUpperCase()} â€¢ Stok: $qty',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,

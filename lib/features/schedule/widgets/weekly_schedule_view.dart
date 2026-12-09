@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/date_time_utils.dart';
 import '../../../data/models/schedule_item.dart';
@@ -105,7 +105,7 @@ class WeeklyScheduleView extends StatelessWidget {
                                 Text(
                                   '${DateTimeUtils.formatTime(item.startMinutes, use24Hour: use24Hour)} - '
                                   '${DateTimeUtils.formatTime(item.endMinutes, use24Hour: use24Hour)}'
-                                  '${item.room.isNotEmpty ? ' • ${item.room}' : ''}',
+                                  '${item.room.isNotEmpty ? ' â€¢ ${item.room}' : ''}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.9),
                                     fontSize: 12,

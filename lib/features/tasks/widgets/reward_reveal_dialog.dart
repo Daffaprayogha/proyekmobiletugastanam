@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/plant_catalog.dart';
 import '../../../data/models/reward_drop.dart';
@@ -139,7 +139,7 @@ class _RewardRevealDialogState extends State<RewardRevealDialog>
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
-                  '+${widget.reward.xpGained} XP • Disimpan ke Inventory',
+                  '+${widget.reward.xpGained} XP â€¢ Disimpan ke Inventory',
                   style: const TextStyle(
                     color: AppColors.primaryGreen,
                     fontWeight: FontWeight.w700,

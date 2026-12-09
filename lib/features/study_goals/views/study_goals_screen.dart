@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/date_time_utils.dart';
@@ -201,7 +201,7 @@ class StudyGoalsScreen extends StatelessWidget {
                         size: 18,
                       ),
                     ),
-                    title: Text('${s.subject} • ${s.durationMinutes} menit'),
+                    title: Text('${s.subject} â€¢ ${s.durationMinutes} menit'),
                     subtitle: Text(DateTimeUtils.formatDayDate(s.completedAt)),
                     trailing: Text(
                       '+${s.xpEarned} XP',

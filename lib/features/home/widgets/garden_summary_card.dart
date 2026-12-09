@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../viewmodels/home_viewmodel.dart';
 
@@ -66,9 +66,9 @@ class GardenSummaryCard extends StatelessWidget {
                   Text(
                     summary.activePlantsCount == 0
                         ? 'Belum ada tanaman ($unlockedPlots lahan siap ditanami)'
-                        : '${summary.activePlantsCount} tanaman tumbuh • '
+                        : '${summary.activePlantsCount} tanaman tumbuh â€¢ '
                             '${summary.bloomingPlantsCount} siap panen'
-                            '${summary.plantsNeedingWater > 0 ? ' • ${summary.plantsNeedingWater} perlu disiram' : ''}',
+                            '${summary.plantsNeedingWater > 0 ? ' â€¢ ${summary.plantsNeedingWater} perlu disiram' : ''}',
                     style: TextStyle(
                       fontSize: 12.5,
                       color: isDark ? Colors.white70 : AppColors.parchmentText,

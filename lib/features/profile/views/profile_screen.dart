@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/widgets/studyplan_avatar.dart';
@@ -87,7 +87,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '@${profile.username} • ${profile.category}',
+                          '@${profile.username} â€¢ ${profile.category}',
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12.5,

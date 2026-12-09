@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/garden_music_service.dart';
 import '../../../shared/widgets/level_up_dialog.dart';
 import '../../garden/viewmodels/garden_viewmodel.dart';
 import '../../garden/views/garden_screen.dart';
@@ -21,6 +22,8 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
+  static const int _gardenTabIndex = 3;
+
   int _currentIndex = 0;
 
   @override
@@ -32,6 +35,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    GardenMusicService.instance.pause();
     super.dispose();
   }
 
@@ -39,13 +43,24 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
       context.read<GardenViewModel>().simulateNow();
+      // Lanjutkan musik kebun hanya jika tab Garden sedang dibuka.
+      if (_currentIndex == _gardenTabIndex) {
+        GardenMusicService.instance.start();
+      }
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      GardenMusicService.instance.pause();
     }
   }
 
   void _navigateTab(int idx) {
     setState(() => _currentIndex = idx);
-    if (idx == 3) {
+    if (idx == _gardenTabIndex) {
       context.read<GardenViewModel>().simulateNow();
+      GardenMusicService.instance.start();
+    } else {
+      GardenMusicService.instance.pause();
     }
   }
 
@@ -95,20 +110,26 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.calendarClock),
-            selectedIcon:
-                Icon(LucideIcons.calendarClock, color: AppColors.primaryGreen),
+            selectedIcon: Icon(
+              LucideIcons.calendarClock,
+              color: AppColors.primaryGreen,
+            ),
             label: 'Schedule',
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.checkSquare),
-            selectedIcon:
-                Icon(LucideIcons.checkSquare, color: AppColors.primaryGreen),
+            selectedIcon: Icon(
+              LucideIcons.checkSquare,
+              color: AppColors.primaryGreen,
+            ),
             label: 'Tasks',
           ),
           NavigationDestination(
             icon: Icon(LucideIcons.sprout),
-            selectedIcon:
-                Icon(LucideIcons.sprout, color: AppColors.primaryGreen),
+            selectedIcon: Icon(
+              LucideIcons.sprout,
+              color: AppColors.primaryGreen,
+            ),
             label: 'Garden',
           ),
           NavigationDestination(
