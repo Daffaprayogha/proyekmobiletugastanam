@@ -3,10 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// Bootstraps Firebase & Google Sign-In safely.
-/// If `google-services.json` / FirebaseOptions have not been configured yet,
-/// the app reports [isFirebaseReady] == false and falls back cleanly to
-/// UID-isolated local multi-user persistence instead of crashing on launch.
 class FirebaseBootstrap {
   FirebaseBootstrap._();
 
@@ -17,26 +13,40 @@ class FirebaseBootstrap {
   static bool get isFirebaseReady => _firebaseReady;
   static String? get statusError => _errorMessage;
 
+  static const String _serverClientId =
+      '706562553813-c8i3vjmfmtaelgv58k5708h9q3mf1t7d.apps.googleusercontent.com';
+
   static Future<void> initialize() async {
     if (_initialized) return;
-    _initialized = true;
 
     try {
+      // Initialize Firebase
       await Firebase.initializeApp();
+
+      // Configure Firestore
       FirebaseFirestore.instance.settings = const Settings(
         persistenceEnabled: true,
         cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
       );
-      await GoogleSignIn.instance.initialize();
+
+      // Initialize Google Sign-In
+      await GoogleSignIn.instance.initialize(serverClientId: _serverClientId);
+
       _firebaseReady = true;
       _errorMessage = null;
-    } catch (e) {
+      _initialized = true;
+
+      debugPrint('StudyPlan: Firebase berhasil diinisialisasi.');
+      debugPrint('StudyPlan: Google Sign-In siap digunakan.');
+    } catch (e, stackTrace) {
       _firebaseReady = false;
       _errorMessage = e.toString();
-      debugPrint(
-        'StudyPlan Info: Firebase belum dikonfigurasi ($e). '
-        'Menjalankan mode penyimpanan lokal multi-user terisolasi per UID.',
-      );
+      _initialized = true;
+
+      debugPrint('StudyPlan: Firebase belum aktif.');
+      debugPrint('Penyebab: $_errorMessage');
+      debugPrintStack(stackTrace: stackTrace);
+      debugPrint('StudyPlan: Aplikasi berjalan menggunakan database lokal.');
     }
   }
 }

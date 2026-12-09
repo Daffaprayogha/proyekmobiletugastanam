@@ -207,43 +207,84 @@ class AuthRepository {
   }
 
   Future<({UserProfile profile, bool isNewAccount})> signInWithGoogle() async {
+    // Pastikan Firebase sudah aktif.
     if (!isFirebaseActive) {
       throw Exception(
-        'Google Sign-In membutuhkan konfigurasi Firebase (google-services.json & SHA-1). '
-        'Gunakan Login/Daftar Email terlebih dahulu atau lengkapi konfigurasi Firebase.',
+        'Google Sign-In belum dapat digunakan. '
+        'Firebase belum dikonfigurasi. '
+        'Pasang google-services.json, aktifkan Google Authentication '
+        'dan daftarkan SHA-1 aplikasi.',
       );
     }
 
-    final googleAccount = await GoogleSignIn.instance.authenticate();
-    final idToken = googleAccount.authentication.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw Exception('Gagal mendapatkan token autentikasi Google.');
+    try {
+      // 1. Tampilkan pemilihan akun Google.
+      final GoogleSignInAccount googleAccount = await GoogleSignIn.instance
+          .authenticate();
+
+      // 2. Ambil ID Token Google.
+      final googleAuth = googleAccount.authentication;
+      final idToken = googleAuth.idToken;
+
+      if (idToken == null || idToken.isEmpty) {
+        throw Exception(
+          'Token Google tidak ditemukan. Periksa konfigurasi OAuth Firebase.',
+        );
+      }
+
+      // 3. Buat Firebase credential.
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+
+      // 4. Autentikasi menggunakan Firebase.
+      final userCred = await FirebaseAuth.instance.signInWithCredential(
+        credential,
+      );
+
+      final user = userCred.user;
+
+      if (user == null) {
+        throw Exception('Firebase gagal mendapatkan data pengguna.');
+      }
+
+      // 5. Periksa apakah akun merupakan pengguna baru.
+      final isNew = userCred.additionalUserInfo?.isNewUser ?? false;
+
+      // 6. Ambil profil lokal jika sudah pernah digunakan.
+      final existingLocal = await _loadLocalProfile(user.uid);
+
+      final email = user.email ?? googleAccount.email;
+
+      final displayName =
+          user.displayName ?? googleAccount.displayName ?? email.split('@').first;
+
+      // 7. Buat atau muat profil pengguna.
+      // Data pengguna lama tetap dipertahankan.
+      final profile = await _createOrLoadProfile(
+        uid: user.uid,
+        fullName: displayName,
+        username: email
+            .split('@')
+            .first
+            .replaceAll(RegExp(r'[^a-zA-Z0-9._]'), ''),
+        email: email,
+        photoUrl: user.photoURL ?? googleAccount.photoUrl,
+        category: existingLocal?.category ?? 'Mahasiswa',
+      );
+
+      // 8. Simpan sesi login.
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setString(_activeUidKey, profile.uid);
+
+      // 9. Kembalikan hasil autentikasi.
+      return (profile: profile, isNewAccount: isNew && existingLocal == null);
+    } on FirebaseAuthException catch (e) {
+      throw Exception(e.message ?? 'Autentikasi Google melalui Firebase gagal.');
+    } catch (e) {
+      if (e is Exception) rethrow;
+
+      throw Exception('Terjadi kesalahan saat login menggunakan Google: $e');
     }
-
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
-    final userCred =
-        await FirebaseAuth.instance.signInWithCredential(credential);
-    final user = userCred.user!;
-    final isNew = userCred.additionalUserInfo?.isNewUser ?? false;
-
-    final existingLocal = await _loadLocalProfile(user.uid);
-    final email = user.email ?? googleAccount.email;
-    final displayName =
-        user.displayName ?? googleAccount.displayName ?? email.split('@').first;
-
-    final profile = await _createOrLoadProfile(
-      uid: user.uid,
-      fullName: displayName,
-      username: email.split('@').first.replaceAll(RegExp(r'[^a-zA-Z0-9._]'), ''),
-      email: email,
-      photoUrl: user.photoURL ?? googleAccount.photoUrl,
-      category: existingLocal?.category ?? 'Mahasiswa',
-    );
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_activeUidKey, profile.uid);
-
-    return (profile: profile, isNewAccount: isNew && existingLocal == null);
   }
 
   Future<void> sendPasswordReset(String email) async {
